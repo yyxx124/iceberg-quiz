@@ -1,0 +1,16 @@
+{
+  "name": "iceberg-personality-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "隐藏性格测试 · 兑换码门禁版（Netlify Functions + Blobs）",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1E5066">
+<meta name="robots" content="noindex, nofollow">
+<title>兑换码管理后台 🧊</title>
+<style>
+  :root{--deep:#2A6B84;--deep2:#1E5066;--ice:#E6F4F8;--line:rgba(42,107,132,.18);--ink:#214D60;--muted:#5F8492;--gray:#8AA4AE;--green:#22c55e;--red:#d9534f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(900px 500px at 50% -5%,#F8FCFE,var(--ice) 60%,#D9EDF4);min-height:100vh;line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:960px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:22px;margin:0 0 4px;color:var(--deep)}
+  .top-sub{font-size:13px;color:var(--muted);margin:0 0 22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(42,107,132,.06)}
+  .card h2{font-size:16px;margin:0 0 14px;color:var(--deep)}
+  label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin:0 0 5px}
+  input,select{width:100%;font-size:14px;font-family:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);outline:none;background:#fff}
+  input:focus,select:focus{border-color:var(--deep);box-shadow:0 0 0 3px rgba(42,107,132,.1)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .btn{border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.16s}
+  .btn.primary{background:linear-gradient(135deg,#34d97a,var(--green));color:#fff;box-shadow:0 8px 20px rgba(34,197,94,.25)}
+  .btn.deep{background:var(--deep);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--deep)}
+  .btn.danger{background:#fff;border:1px solid var(--red);color:var(--red)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .msg{min-height:20px;font-size:13px;margin-top:10px}
+  .msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:6px}
+  .stat{background:rgba(42,107,132,.06);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat .n{font-size:26px;font-weight:900;color:var(--deep);line-height:1.2}
+  .stat .l{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-size:12px;position:sticky;top:0;background:#fff}
+  td.code{font-family:ui-monospace,monospace;font-weight:700;color:var(--deep);letter-spacing:1px}
+  .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+  .tag.active{background:#EAF7F0;color:#1a7a45}.tag.exhausted{background:#F1F4F5;color:#7a8a92}.tag.disabled{background:#FDECEC;color:var(--red)}
+  .bar{height:6px;background:#E6EEF2;border-radius:99px;width:80px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+  .bar i{display:block;height:100%;background:var(--deep);border-radius:99px}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .mini{padding:6px 10px;font-size:12px;border-radius:8px}
+  .result-codes{font-family:ui-monospace,monospace;font-size:13px;line-height:1.9;background:rgba(42,107,132,.05);
+    border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;max-height:200px;overflow:auto;display:none;user-select:all}
+  .hidden{display:none!important}
+  @media(max-width:520px){.wrap{padding:16px 12px 40px}.card{padding:16px}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧊 兑换码管理后台</h1>
+  <p class="top-sub">隐藏性格测试 · 兑换码批量创建与使用管理</p>
+
+  <!-- 登录 -->
+  <div class="card" id="loginCard">
+    <h2>管理员登录</h2>
+    <label for="adminKey">管理密码</label>
+    <input id="adminKey" type="password" placeholder="输入后台管理密码" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button class="btn deep" id="loginBtn">登录 →</button></div>
+    <div class="msg err" id="loginMsg"></div>
+  </div>
+
+  <!-- 控制台 -->
+  <div id="console" class="hidden">
+    <div class="card">
+      <h2>📊 使用概览 <button class="btn ghost mini" id="refreshBtn" style="float:right">刷新</button></h2>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card">
+      <h2>➕ 批量创建兑换码</h2>
+      <div class="grid">
+        <div><label for="fCount">生成数量</label><input id="fCount" type="number" value="20" min="1" max="500"></div>
+        <div><label for="fUses">每个码可用次数</label><input id="fUses" type="number" value="1" min="1" max="10000"></div>
+        <div><label for="fPrefix">前缀</label><input id="fPrefix" type="text" value="ICE" maxlength="12"></div>
+        <div><label for="fNote">备注（可选）</label><input id="fNote" type="text" placeholder="如：11月活动" maxlength="200"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="createBtn">生成兑换码</button>
+      </div>
+      <div class="msg" id="createMsg"></div>
+      <div class="result-codes" id="resultCodes"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost mini hidden" id="copyCodesBtn">复制本次生成的码</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 兑换码列表</h2>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="搜索码 / 备注 / 批次" style="max-width:280px">
+        <button class="btn ghost mini" id="loadBtn">重新加载</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>兑换码</th><th>状态</th><th>已用/上限</th><th>备注</th><th>创建时间</th><th>操作</th></tr></thead>
+          <tbody id="codeRows"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="listMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let adminKey = "";
+let allCodes = [];
+
+async function api(action, payload = {}) {
+  const res = await fetch("/api/admin-codes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-admin-key": adminKey },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  return res.json();
+}
+
+$("loginBtn").onclick = async () => {
+  const key = $("adminKey").value.trim();
+  if (!key) { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "请输入管理密码"; return; }
+  adminKey = key;
+  $("loginBtn").disabled = true; $("loginBtn").textContent = "验证中…";
+  const data = await api("stats");
+  $("loginBtn").disabled = false; $("loginBtn").textContent = "登录 →";
+  if (data.ok) {
+    $("loginCard").classList.add("hidden");
+    $("console").classList.remove("hidden");
+    loadAll();
+  } else {
+    $("loginMsg").className = "msg err";
+    $("loginMsg").textContent = data.reason || "登录失败，请检查密码";
+    adminKey = "";
+  }
+};
+$("adminKey").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+
+function renderStats(s) {
+  const items = [
+    ["总数", s.total], ["可用", s.active], ["已用完", s.exhausted], ["已停用", s.disabled], ["累计使用", s.uses],
+  ];
+  $("stats").innerHTML = items.map(([l, n]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+}
+
+async function loadAll() {
+  await Promise.all([loadStats(), loadList()]);
+}
+async function loadStats() {
+  const data = await api("stats");
+  if (data.ok) renderStats(data.stats);
+}
+async function loadList() {
+  const data = await api("list");
+  if (!data.ok) { $("listMsg").className = "msg err"; $("listMsg").textContent = data.reason || "加载失败"; return; }
+  allCodes = data.codes || [];
+  drawRows();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+
+function drawRows() {
+  const kw = $("searchInput").value.trim().toLowerCase();
+  const list = allCodes.filter(c => !kw || [c.code, c.note, c.batchId].join(" ").toLowerCase().includes(kw));
+  const rows = list.map(c => {
+    const used = Number(c.used)||0, max = Number(c.maxUses)||0;
+    let status, cls;
+    if (c.enabled === false) { status = "停用"; cls = "disabled"; }
+    else if (used >= max) { status = "已用完"; cls = "exhausted"; }
+    else { status = "可用"; cls = "active"; }
+    const pct = max ? Math.min(100, Math.round(used/max*100)) : 0;
+    const time = c.createdAt ? String(c.createdAt).replace("T"," ").slice(0,16) : "-";
+    const toggleLabel = c.enabled === false ? "启用" : "停用";
+    return `<tr>
+      <td class="code">${escapeHtml(c.code)}</td>
+      <td><span class="tag ${cls}">${status}</span></td>
+      <td><span class="bar"><i style="width:${pct}%"></i></span>${used}/${max}</td>
+      <td>${escapeHtml(c.note||"-")}</td>
+      <td>${time}</td>
+      <td>
+        <button class="btn ghost mini" onclick="editUses('${escapeHtml(c.code)}',${max})">改次数</button>
+        <button class="btn ghost mini" onclick="toggleCode('${escapeHtml(c.code)}',${c.enabled===false})">${toggleLabel}</button>
+        <button class="btn danger mini" onclick="delCode('${escapeHtml(c.code)}')">删除</button>
+      </td>
+    </tr>`;
+  });
+  $("codeRows").innerHTML = rows.join("") || `<tr><td colspan="6" style="text-align:center;color:var(--gray)">暂无兑换码，先去批量创建吧</td></tr>`;
+}
+
+$("refreshBtn").onclick = loadAll;
+$("loadBtn").onclick = loadList;
+$("searchInput").addEventListener("input", drawRows);
+
+$("createBtn").onclick = async () => {
+  const count = parseInt($("fCount").value,10)||1;
+  const maxUses = parseInt($("fUses").value,10)||1;
+  const prefix = $("fPrefix").value.trim()||"ICE";
+  const note = $("fNote").value.trim();
+  const btn = $("createBtn"); btn.disabled = true; btn.textContent = "生成中…";
+  $("createMsg").className = "msg"; $("createMsg").textContent = "";
+  const data = await api("create", { count, maxUses, prefix, note });
+  btn.disabled = false; btn.textContent = "生成兑换码";
+  if (!data.ok) { $("createMsg").className = "msg err"; $("createMsg").textContent = data.reason||"生成失败"; return; }
+  const box = $("resultCodes");
+  box.textContent = data.created.map(c => c.code).join("\n");
+  box.style.display = "block";
+  $("copyCodesBtn").classList.remove("hidden");
+  $("createMsg").className = "msg ok";
+  $("createMsg").textContent = `成功生成 ${data.created.length} 个兑换码（批次 ${data.batchId}），每个可用 ${maxUses} 次。`;
+  loadAll();
+};
+
+$("copyCodesBtn").onclick = () => {
+  const t = $("resultCodes").textContent;
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(()=>{
+    $("copyCodesBtn").textContent = "已复制 ✅"; setTimeout(()=>$("copyCodesBtn").textContent="复制本次生成的码",1800);
+  });
+  else { const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove(); }
+};
+
+async function delCode(code) {
+  if (!confirm("确认删除兑换码 " + code + "？此操作不可恢复。")) return;
+  const data = await api("delete", { code });
+  if (data.ok) { $("listMsg").className="msg ok"; $("listMsg").textContent="已删除 "+code; loadAll(); }
+  else { $("listMsg").className="msg err"; $("listMsg").textContent=data.reason||"删除失败"; }
+}
+function editUses(code, max) {
+  const v = prompt(`修改 ${code} 的可用次数上限（当前 ${max}）：`, String(max));
+  if (v === null) return;
+  api("update", { code, patch: { maxUses: parseInt(v,10)||1 } }).then(d=>{
+    if(d.ok){$("listMsg").className="msg ok";$("listMsg").textContent="已更新 "+code;loadAll();}
+    else{$("listMsg").className="msg err";$("listMsg").textContent=d.reason||"更新失败";}
+  });
+}
+function toggleCode(code, enable) {
+  api("update", { code, patch: { enabled: enable } }).then(d=>{
+    if(d.ok){loadAll();}
+    else{$("listMsg").className="msg err";$("listMsg").textContent=d.reason||"操作失败";}
+  });
+}
+</script>
+</body>
+</html>

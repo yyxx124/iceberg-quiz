@@ -1,0 +1,21 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# 现代函数运行时（Request/Response），functions 目录使用 .mjs ESM
+[functions]
+  node_bundler = "esbuild"
+
+# 静态页面与安全响应头
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# admin.html 本身只是登录界面，真实鉴权在 admin-codes 函数内完成
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    Cache-Control = "no-store"

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#E6F4F8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>测一测，你的隐藏性格是什么 🧊</title>
+<style>
+  :root{
+    --ice:#E6F4F8; --deep:#2A6B84; --deep2:#1E5066; --mist:#F8FCFD;
+    --gray:#8AA4AE; --ink:#214D60; --muted:#5F8492;
+    --line:rgba(42,107,132,.18); --card:#FFFFFF;
+    --green:#22c55e; --green2:#16a34a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 640px at 50% -10%,#F8FCFE 0%,var(--ice) 52%,#D9EDF4 100%);
+    background-attachment:fixed;color:var(--ink);line-height:1.7;min-height:100vh;
+  }
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px}
+  .screen{display:none;min-height:100vh}
+  .screen.active{display:block;animation:fade .38s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- 封面（冰山蓝） ---------- */
+  .cover{padding:46px 0 58px;text-align:center}
+  .cover h1{
+    font-size:clamp(31px,7vw,48px);line-height:1.32;margin:0 0 28px;letter-spacing:1px;font-weight:900;
+    color:var(--deep);text-shadow:0 2px 0 rgba(42,107,132,.08),0 12px 30px rgba(42,107,132,.12);
+  }
+  .cover h1 .ice{filter:drop-shadow(0 0 12px rgba(42,107,132,.3))}
+  .cta{
+    border:0;border-radius:999px;padding:15px 44px;font-size:18px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#34d97a,var(--green));box-shadow:0 10px 26px rgba(34,197,94,.3);
+    transition:transform .18s,box-shadow .18s;animation:breathe 2.4s ease-in-out infinite;
+  }
+  .cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(34,197,94,.42)}
+  .cta:active{transform:translateY(0)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 26px rgba(34,197,94,.3)}50%{box-shadow:0 10px 38px rgba(34,197,94,.48)}}
+  .subtitle{display:flex;align-items:center;gap:14px;margin:30px auto 18px;max-width:480px;color:var(--deep);font-size:13.5px;letter-spacing:2px}
+  .subtitle::before,.subtitle::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line))}
+  .subtitle::after{background:linear-gradient(90deg,var(--line),transparent)}
+  .illus{width:100%;max-width:560px;margin:4px auto 2px;display:block;border-radius:22px;box-shadow:0 16px 40px rgba(42,107,132,.14)}
+  .intro{max-width:540px;margin:20px auto 24px;font-size:15px;color:#3E6B7D}
+  .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 24px}
+  .tag{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:13px;color:var(--deep)}
+  .tag b{color:var(--deep2)}
+  .meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);margin-bottom:20px}
+  .meta span{white-space:nowrap}
+  .fine{max-width:560px;margin:0 auto;font-size:11px;color:var(--gray);line-height:1.6}
+
+  /* ---------- 答题 ---------- */
+  .sticky{position:sticky;top:0;z-index:20;background:rgba(248,252,253,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 0 12px}
+  .barrow{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:9px}
+  .barrow strong{color:var(--deep);font-size:15px}
+  .scene{background:rgba(42,107,132,.09);border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--deep);font-size:12px}
+  .track{height:7px;background:#D6EAF1;border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#5BA9C1,var(--deep));border-radius:99px;transition:width .34s ease}
+  .qbody{padding:32px 0 60px}
+  .qnum{font-size:12px;color:var(--gray);letter-spacing:2px;margin-bottom:10px}
+  .qtitle{font-size:22px;font-weight:700;line-height:1.65;margin:0 0 26px;color:var(--ink)}
+  .opts{display:flex;flex-direction:column;gap:12px}
+  .opt{
+    width:100%;text-align:left;background:rgba(255,255,255,.82);border:1.5px solid var(--line);border-radius:16px;
+    padding:16px 18px;font-size:15px;color:#3B6273;display:flex;gap:13px;align-items:flex-start;
+    transition:border-color .16s,background .16s,transform .16s;line-height:1.65;
+  }
+  .opt:hover{border-color:#7FB8CC;background:#fff;transform:translateX(3px)}
+  .opt .key{
+    flex:0 0 28px;height:28px;border-radius:9px;background:rgba(42,107,132,.1);color:var(--deep);
+    font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .opt.picked{border-color:var(--deep);background:#EAF6FA}
+  .opt.picked .key{background:var(--deep);color:#fff}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;min-height:42px}
+  .ghost{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 18px;font-size:14px;transition:.16s}
+  .ghost:hover{border-color:var(--deep);color:var(--deep)}
+  .hidden{display:none!important}
+  .hint{font-size:12px;color:var(--gray)}
+
+  /* ---------- 兑换码门禁 ---------- */
+  .gateScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 18px;
+    background:radial-gradient(900px 520px at 50% 0%,#F8FCFE 0%,var(--ice) 60%,#D9EDF4 100%)}
+  .gateCard{width:100%;max-width:420px;background:rgba(255,255,255,.92);border:1px solid var(--line);
+    border-radius:24px;padding:34px 26px 30px;box-shadow:0 18px 50px rgba(42,107,132,.14);text-align:center}
+  .gateCard .gicon{font-size:44px;line-height:1;margin-bottom:10px}
+  .gateCard h1{font-size:clamp(22px,5.5vw,28px);line-height:1.45;color:var(--deep);margin:0 0 8px;font-weight:900}
+  .gateCard .gsub{font-size:14px;color:var(--muted);margin:0 0 26px;line-height:1.7}
+  .gateCard label{display:block;text-align:left;font-size:13px;color:var(--deep);font-weight:700;margin:0 0 8px}
+  .codeInput{width:100%;font-size:17px;letter-spacing:2px;text-align:center;text-transform:uppercase;
+    border:1.5px solid var(--line);border-radius:14px;padding:15px 12px;color:var(--ink);background:#fff;outline:none;
+    transition:.16s;font-family:inherit}
+  .codeInput:focus{border-color:var(--deep);box-shadow:0 0 0 3px rgba(42,107,132,.12)}
+  .codeInput::placeholder{color:#A9BFC8;letter-spacing:1px}
+  .gateBtn{width:100%;margin-top:16px;border:0;border-radius:999px;padding:15px 20px;font-size:17px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#34d97a,var(--green));box-shadow:0 10px 26px rgba(34,197,94,.28);transition:.16s}
+  .gateBtn:disabled{opacity:.6;cursor:wait}
+  .gateBtn:not(:disabled):active{transform:scale(.985)}
+  .gateMsg{min-height:22px;margin-top:14px;font-size:13px;line-height:1.6}
+  .gateMsg.err{color:#C0392B}
+  .gateMsg.ok{color:var(--green2)}
+  .gateFoot{margin-top:18px;font-size:12px;color:var(--gray);line-height:1.7}
+  .remainPill{display:inline-block;margin-top:6px;background:rgba(42,107,132,.09);border:1px solid var(--line);
+    border-radius:999px;padding:3px 12px;font-size:12px;color:var(--deep)}
+
+  /* ---------- 结果 ---------- */
+  .result{padding:30px 0 60px}
+  .rhead{text-align:center;margin-bottom:20px}
+  .rhead .kicker{font-size:12px;color:var(--deep);letter-spacing:4px}
+  .rhead h2{font-size:24px;margin:8px 0 4px;color:var(--ink)}
+  .rhead p{color:var(--muted);font-size:13px;margin:0}
+
+  /* 社交分享卡 */
+  .shareCard{position:relative;overflow:hidden;border-radius:24px;padding:30px 22px 24px;text-align:center;
+    background:linear-gradient(155deg,#FFFFFF 0%,#EAF6FA 58%,#DDEFF6 100%);
+    border:1px solid rgba(42,107,132,.22);
+    box-shadow:0 16px 40px rgba(42,107,132,.12);margin-bottom:20px}
+  .shareCard::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;top:-100px;right:-80px;
+    background:radial-gradient(circle,rgba(42,107,132,.14),transparent 70%)}
+  .shareCard::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;bottom:-100px;left:-60px;
+    background:radial-gradient(circle,rgba(42,107,132,.09),transparent 70%)}
+  .shareCard>*{position:relative;z-index:1}
+  .shareTop{font-size:11px;letter-spacing:5px;color:var(--deep);margin-bottom:10px}
+  .heroName{
+    font-size:clamp(36px,8.5vw,54px);font-weight:900;line-height:1.25;letter-spacing:1px;
+    background:linear-gradient(100deg,#2A6B84 0%,#1E4E63 42%,#4B90A8 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(42,107,132,.2));margin:0 0 14px;
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+  .chip{border-radius:999px;padding:5px 13px;font-size:12.5px;background:rgba(42,107,132,.1);border:1px solid var(--line);color:var(--deep)}
+  .shareQuote{font-size:15px;color:var(--deep2);font-weight:600;line-height:1.7;max-width:480px;margin:0 auto}
+  .shareFoot{margin-top:18px;font-size:11px;color:var(--gray);letter-spacing:1px}
+  .copyMini{margin-top:16px;border:1px solid var(--deep);background:rgba(42,107,132,.08);color:var(--deep);
+    border-radius:999px;padding:8px 20px;font-size:13px;font-weight:600;transition:.16s}
+  .copyMini:hover{background:var(--deep);color:#fff}
+  #shareImgSlot{text-align:center;margin-bottom:20px}
+  .shareImg{display:block;width:100%;max-width:420px;margin:10px auto 12px;border-radius:18px;box-shadow:0 12px 30px rgba(42,107,132,.16)}
+  .imgTip{font-size:12px;color:var(--muted)}
+  .dlLink{display:inline-block;border:1px solid var(--deep);border-radius:999px;padding:8px 20px;color:var(--deep);text-decoration:none;font-size:13px;font-weight:600;transition:.16s}
+  .dlLink:hover{background:var(--deep);color:#fff}
+
+  .card{background:rgba(255,255,255,.9);border:1px solid var(--line);
+    border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 8px 24px rgba(42,107,132,.06)}
+  .card h3{margin:0 0 6px;font-size:17px;color:var(--deep)}
+  .card .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  .card .body{font-size:14px;color:#3C6474;line-height:1.8}
+  .bigName{font-size:clamp(20px,5vw,26px);font-weight:800;color:var(--ink);margin:4px 0 10px;line-height:1.4}
+  .quote{margin-top:14px;padding:11px 15px;border-left:3px solid var(--deep);background:rgba(42,107,132,.06);
+    border-radius:0 12px 12px 0;color:var(--deep2);font-weight:600;font-size:13.5px}
+  .guide{margin-top:10px;font-size:13px;color:var(--muted)}
+  .guide b{color:var(--deep)}
+  .animals{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:8px}
+  .animalchip{border-radius:999px;background:rgba(42,107,132,.08);border:1px solid var(--line);padding:6px 13px;font-size:13px;font-weight:700;color:var(--deep)}
+  .innerrow{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .innerrow:last-child{border-bottom:0}
+  .lv{flex:0 0 auto;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700;background:rgba(42,107,132,.12);color:var(--deep)}
+  .lv.low{background:#F1F4F5;color:#75909B}
+  .innerrow .txt{font-size:13.5px;color:#4A6E7C}
+  .innerrow .txt b{color:var(--ink)}
+  .ice-name{font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.3;
+    background:linear-gradient(100deg,#2A6B84,#4B90A8,#1E4E63);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
+  .ice-text{font-size:14.5px;line-height:1.9;color:#3C6474}
+  .ice-sum{margin-top:14px;font-size:14px;color:var(--deep);font-weight:700}
+
+  /* 四种动物结果的差异化配色（整体仍是冰蓝基调） */
+  .disc-D{--accent:#B5651D;--soft:#FFF4E8}          /* 🐯 橘棕 */
+  .disc-I{--accent:#C2519B;--accent2:#9A78C4;--soft:#FBF1F8} /* 🦚 玫粉→浅紫 */
+  .disc-S{--accent:#779553;--soft:#F1F6E8}          /* 🐨 暖豆绿 */
+  .disc-C{--accent:#607F93;--soft:#EDF2F6}          /* 🦉 灰蓝 */
+  .disc-DUAL{--accent:#2A6B84;--soft:#EAF6FA}
+  .card[class*="disc-"] .bigName{color:var(--accent)}
+  .disc-I.card .bigName{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card[class*="disc-"] .quote{border-left-color:var(--accent);background:var(--soft);color:var(--accent)}
+  .animalchip[class*="disc-"],.chip[class*="disc-"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+
+  .ractions{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+  .disclaimer{text-align:center;margin:28px auto 0;max-width:600px;font-size:11px;color:var(--gray);line-height:1.8}
+  .shareLink{margin-top:10px;border:1px solid var(--deep);background:#fff;color:var(--deep);
+    border-radius:999px;padding:8px 20px;font-size:13px;font-weight:600;transition:.16s}
+  .shareLink:hover{background:var(--deep);color:#fff}
+  @media(max-width:520px){
+    .cover{padding:32px 0 44px}.cover h1{margin-bottom:22px}
+    .qtitle{font-size:19px;line-height:1.6}.opt{padding:15px 14px;font-size:14.5px}
+    .opt .key{flex-basis:30px;height:30px}
+    .card{padding:18px;border-radius:18px}.shareCard{padding:26px 18px 22px}
+    .heroName{font-size:clamp(30px,9vw,40px)}
+    .gateCard{padding:28px 20px 24px}
+    .ractions{gap:10px}.ractions button,.ractions .shareLink{flex:1 1 44%;min-width:130px;padding:11px 12px;font-size:13px}
+    .sticky{padding:12px 0 10px}
+    body{-webkit-text-size-adjust:100%}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 兑换码门禁 ============ -->
+<section id="gate" class="screen active">
+  <div class="gateScreen">
+    <div class="gateCard">
+      <div class="gicon">🧊</div>
+      <h1>测一测，你的<br>隐藏性格是什么</h1>
+      <p class="gsub">输入兑换码，解锁这场冰山探险 🌊<br>每人一份，看完水下那个真实的自己</p>
+      <label for="codeInput">兑换码</label>
+      <input id="codeInput" class="codeInput" type="text" placeholder="例如 ICE-A1B2C3D4" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+      <button class="gateBtn" id="unlockBtn">验证并开始 →</button>
+      <div class="gateMsg" id="gateMsg" role="status" aria-live="polite"></div>
+      <div class="gateFoot">没有兑换码？找活动发起人领取～<br>每个码可使用指定次数，用完即止</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 封面 ============ -->
+<section id="cover" class="screen">
+  <div class="wrap cover">
+    <h1><span class="ice">🧊</span><br>测一测，你的<br>隐藏性格是什么</h1>
+
+    <button class="cta" id="startBtn">点击测试 →</button>
+
+    <div class="subtitle">你的外在，只是冰山的一角</div>
+
+    <svg class="illus" viewBox="0 0 680 300" role="img" aria-label="冰山插画：水面上是戴墨镜的老虎，水面下是看书的猫头鹰">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3FBFD"/><stop offset="1" stop-color="#DDEFF5"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8D6E5"/><stop offset="1" stop-color="#5E9CB4"/></linearGradient>
+        <linearGradient id="iceTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6ECF4"/></linearGradient>
+        <linearGradient id="iceUnder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7DEEA"/><stop offset="1" stop-color="#6FA6BC"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="680" height="300" rx="24" fill="url(#sky)"/>
+      <circle cx="86" cy="55" r="28" fill="#FFF0C2" opacity=".9"/>
+      <g fill="#FFFFFF" opacity=".85">
+        <ellipse cx="220" cy="50" rx="38" ry="13"/><ellipse cx="250" cy="44" rx="26" ry="11"/>
+        <ellipse cx="535" cy="70" rx="42" ry="14"/><ellipse cx="565" cy="63" rx="27" ry="11"/>
+      </g>
+      <path d="M0 168 C60 158 110 178 170 168 C230 158 280 178 340 168 C400 158 450 178 510 168 C570 158 620 178 680 168 L680 300 L0 300 Z" fill="url(#sea)"/>
+      <path d="M0 168 C60 158 110 178 170 168 C230 158 280 178 340 168 C400 158 450 178 510 168 C570 158 620 178 680 168" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".8"/>
+      <!-- 水下冰山 -->
+      <path d="M248 168 L432 168 L470 232 L410 292 L270 292 L210 232 Z" fill="url(#iceUnder)" opacity=".95"/>
+      <path d="M270 292 L300 232 L256 204 M410 292 L388 230 L430 202" stroke="#FFFFFF" stroke-width="2" fill="none" opacity=".6"/>
+      <!-- 水上冰山 -->
+      <path d="M262 168 L418 168 L380 92 L340 56 L300 92 Z" fill="url(#iceTop)" stroke="#B7DEEA" stroke-width="2"/>
+      <path d="M340 56 L348 112 L300 92 M348 112 L380 92" stroke="#B7DEEA" stroke-width="2" fill="none"/>
+      <!-- 老虎（水上，暖色点缀） -->
+      <g transform="translate(340 122)">
+        <circle cx="-19" cy="-13" r="9" fill="#F2B47A"/><circle cx="19" cy="-13" r="9" fill="#F2B47A"/>
+        <circle cx="-19" cy="-13" r="4" fill="#FFE0C2"/><circle cx="19" cy="-13" r="4" fill="#FFE0C2"/>
+        <ellipse cx="0" cy="0" rx="26" ry="22" fill="#F6C08C"/>
+        <path d="M-18 5 Q0 16 18 5" stroke="#D99355" stroke-width="2" fill="none"/>
+        <path d="M-8 -8 Q0 -12 8 -8" stroke="#5A4634" stroke-width="3" fill="none"/>
+        <g transform="translate(0 -1)"><rect x="-19" y="-6" width="38" height="11" rx="5" fill="#2A4A58"/><circle cx="-9" cy="0" r="3.6" fill="#19313D"/><circle cx="9" cy="0" r="3.6" fill="#19313D"/></g>
+        <path d="M-4 9 Q0 13 4 9" stroke="#A9713F" stroke-width="2" fill="none"/>
+      </g>
+      <!-- 猫头鹰（水下） -->
+      <g transform="translate(340 232)">
+        <ellipse cx="0" cy="0" rx="24" ry="26" fill="#A98A76"/>
+        <path d="M-22 -14 L-14 -24 L-6 -14 Z M22 -14 L14 -24 L6 -14 Z" fill="#8B6E5C"/>
+        <circle cx="-9" cy="-7" r="8" fill="#FFF9EC"/><circle cx="9" cy="-7" r="8" fill="#FFF9EC"/>
+        <circle cx="-9" cy="-7" r="3.4" fill="#3A4A50"/><circle cx="9" cy="-7" r="3.4" fill="#3A4A50"/>
+        <path d="M0 -3 L-4 3 L4 3 Z" fill="#E8B96E"/>
+        <rect x="-14" y="9" width="28" height="18" rx="3" fill="#FFFDF8" stroke="#8B6E5C" stroke-width="1.5"/>
+        <path d="M-10 14 H8 M-10 19 H5" stroke="#A98A76" stroke-width="1.6"/>
+      </g>
+      <!-- 气泡 -->
+      <g fill="#FFFFFF" opacity=".75">
+        <circle cx="182" cy="234" r="6"/><circle cx="198" cy="210" r="4"/><circle cx="176" cy="190" r="3"/>
+        <circle cx="500" cy="248" r="7"/><circle cx="516" cy="222" r="4"/><circle cx="492" cy="200" r="3"/>
+      </g>
+      <text x="340" y="285" text-anchor="middle" font-size="14" fill="#2A6B84" font-family="sans-serif" opacity=".85">水面之上 ≠ 水面之下</text>
+    </svg>
+
+    <p class="intro">人像一座冰山：别人看到的，只是露出水面的一角。<br>水下那 90%，才是真正的你。<br>24 道小题，几个小故事，帮你把冰山翻过来看看 🌊</p>
+
+    <div class="tags">
+      <span class="tag"><b>D</b> 支配</span>
+      <span class="tag"><b>I</b> 影响</span>
+      <span class="tag"><b>S</b> 稳健</span>
+      <span class="tag"><b>C</b> 谨慎</span>
+    </div>
+
+    <div class="meta">
+      <span>⏱ 约 2 分钟</span><span>📝 24 道题</span><span>🐯🦚🐨🦉 4 种动物</span><span>🎲 娱乐向</span>
+    </div>
+
+    <div class="fine">仅供娱乐，测着玩玩~ 本测试为 DISC、大五人格与冰山模型的趣味简化版，不构成专业评估。</div>
+  </div>
+</section>
+
+<!-- ============ 答题 ============ -->
+<section id="quiz" class="screen">
+  <div class="sticky">
+    <div class="wrap">
+      <div class="barrow">
+        <span><strong id="counter">1 / 24</strong> <span id="scene" class="scene">被安排任务</span></span>
+        <span id="moduleName">外在行为风格</span>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+  </div>
+  <div class="wrap qbody">
+    <div class="qnum" id="qnum">QUESTION 01</div>
+    <h2 class="qtitle" id="qtitle"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="nav">
+      <button class="ghost hidden" id="prevBtn">← 上一题</button>
+      <span class="hint">第一感觉最准哦 ✨</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 结果 ============ -->
+<section id="result" class="screen">
+  <div class="wrap result">
+    <div class="rhead">
+      <div class="kicker">ICEBERG RESULT</div>
+      <h2>你的隐藏性格是……</h2>
+      <p>先存下这张卡，再往下看细节 👇</p>
+    </div>
+    <div id="shareSlot"></div>
+    <div id="shareImgSlot"></div>
+    <div id="resultBody"></div>
+    <div class="ractions">
+      <button class="cta" id="againBtn" style="animation:none">再测一次 ↻</button>
+      <button class="ghost genImgBtn" id="genImgBtn2">保存图片 🖼</button>
+      <button class="ghost" id="copyBtn">复制文案 📋</button>
+      <button class="shareLink" id="shareLinkBtn">复制分享链接 🔗</button>
+    </div>
+    <div class="disclaimer">仅供娱乐，测着玩玩~ 本测试为 DISC、大五人格与冰山模型的趣味简化版，不构成专业评估。</div>
+  </div>
+</section>
+
+<script>
+/* ===================== 题库 ===================== */
+const Q = [
+  // 模块一：DISC 外在行为风格（A=D B=I C=S D=C）
+  {q:"周五晚上 10 点，你刚洗完澡，部门群突然弹出来一句「明天方案全部重做」，你……",tag:"被安排任务",o:["「行，我今晚先撸一版，明早 8 点发群里」","先丢个抱抱表情包：「家人们别慌，开个语音我陪你们骂两句」","默默把旧版翻出来：「我看看能救多少，能少改一点是一点」","「先别动手——谁拍板的？要求到底改了哪几条？」"]},
+  {q:"火锅局，菜单翻到第三页还没人拍板，肚子已经咕咕叫了，你……",tag:"社交聚会",o:["「别翻了，我来点：毛肚鸭血各两份，听我的」","「我我我！你们有忌口没？我来张罗，保证点到你们心坎里」","「我都行啊，你们点，真不挑～」","「等下，先看下点评，这家评分 4.2，那道菜差评有点多，要不换一家？」"]},
+  {q:"周一早会老板轻飘飘一句「这活周五就要，原来排的是下周」，你……",tag:"被安排任务",o:["「资源给我，我调下排期，周五能交」","「哇哦～那得先开个小会，给大家打打气！」","「周五啊……我尽量协调，但得一步步来，别把大家逼太紧」","「我先算下工时，周五交得砍两个功能，你们定」"]},
+  {q:"工作群两拨人为了方案已经吵到 200 条未读，你……",tag:"团队冲突",o:["「停一下，咱们直接从目标倒推，谁的版本更快达标」","「别吵别吵，其实你们说的都对，先消消气嘛～」","「要不各退一步？找个中间版本，大家都能接受」","「我把两个版本的优劣列成表了，摆出来看，别靠嗓门赢」"]},
+  {q:"带新人第一天，他盯着你等开场白，你会先说……",tag:"职场协作",o:["「这是你的三周目标，每周三我们对一次进度」","「欢迎欢迎！中午我请你吃饭，先把关系混熟～」","「别紧张，我带你慢慢来，不懂随时喊我」","「这是流程文档和检查清单，照着走基本不会翻车」"]},
+  {q:"周六下午你正瘫在沙发上，朋友微信弹出来「出来玩吗」，你……",tag:"公共场合",o:["「行，几点？我顺路把快递取了」","「走走走！去哪？我三分钟换衣服！」","「啊……你们去哪呀？我看下会不会太累」","「等我先把这点事收尾，晚点约行吗？」"]},
+  {q:"你在小群里丢了个自认为绝妙的想法，20 分钟过去，零回复，你……",tag:"公共场合",o:["「没人理我就自己先开干，拿结果说话」","反手丢个表情包顶起来：「是不是没看到？顶一下顶一下！」","「估计都在忙，不急，反正也不差这一时」","「是不是我没说清楚？我再补两张图解释一下」"]},
+  {q:"出发前朋友一句「行程你定吧，我们跟上」，你……",tag:"社交聚会",o:["「好，时间表排好了，07:30 集合，按点走」","「轻松点！我扒了几家网红店，边走边拍边嗨」","「我订个大概就好，累了随时改，别搞得太赶」","「做了个 Excel：路线、预算、备选方案，全在里面」"]},
+  {q:"周会上有人当着老板面来了一句「你这方案不太行」，你……",tag:"职场协作",o:["「正好，我回应三点，一分钟说完」","「哈哈这问题问得好，我当时也纠结过」","「嗯你说的有道理，我回去再想想，回头改改」","「可能我没讲清楚，我补一下数据来源」"]},
+  {q:"桌游局你又双叒输了，全场都看着你，你……",tag:"社交聚会",o:["「再来一把，这把必翻盘，不信你们看着」","「哈哈哈哈我太菜了，但气氛组我当定了！」","「没事没事，开心就好，你们继续玩」","「等我复盘一下……第三步走错了，下次不会了」"]},
+  {q:"你发现公司一个流程有明显漏洞，但一直没人提，你……",tag:"职场协作",o:["「我直接改了，改完同步大家一声」","「我拉个群聊聊？大家一起想想办法」","「我先私下跟相关同事提一嘴，别搞得太难看」","「我写了份问题分析，邮件发出来留个底」"]},
+  {q:"入职第一天，工位上堆着前任留下的杂物，你……",tag:"被安排任务",o:["「先清空收拾利索，进入战斗状态」","「先去跟隔壁同事打个招呼，混个脸熟比较重要」","「不着急，慢慢整理，先熟悉下环境」","「分门别类归位，再贴个标签，后面好找」"]},
+  // 模块二：大五内在人格底色（A=高 B=低）—— 12 道微型小故事，E4/O2/C2/A2/N2
+  {q:"晚上十点散场，你站在路口打车，朋友探出车窗：「要不再去坐会儿？」你心里其实……",tag:"散场之后",dim:"E",o:["还挺舍不得的，再找个地方坐坐吧，今晚聊得正起劲","车门一关上长长呼了口气：终于安静了，电量归零"]},
+  {q:"睡前随手一刷，看到有人用苔藓做了一整个微景观森林，你……",tag:"无人看见",dim:"O",o:["点进去看了半小时，收藏夹又多两个词条，脑子里已经在想「要不我也试试」","两秒划走：这跟我有啥关系，手头想弄的都还没弄完"]},
+  {q:"你给朋友发了条消息，屏幕显示「已读」，三小时没回。你把手机扣在桌上，其实……",tag:"真实反应",dim:"N",o:["嘴上说「没事」，心里已经把「我是不是哪句有点冒犯」循环播放八遍","「大概在忙吧」——放下手机，该追剧追剧"]},
+  {q:"明早要交的东西还差最后一页，床已经暖了，你……",tag:"夜深人静",dim:"C",o:["躺下十分钟又爬起来：弄完再睡，不然心里一直悬着","果断关灯：明早提前一小时起来搞，熬夜不值当"]},
+  {q:"周会上同事当着全组来了一句「这个本来就是你负责的吧」，你……",tag:"无人看见",dim:"A",o:["心里咯噔一下，但还是笑着把话接了：嗯我来处理——委屈先咽下去","「不对吧，这事儿咱俩说好的」，当场把话掰清楚"]},
+  {q:"周六只剩一个空档：一个从没去过的展 vs 老朋友攒的局。你手指停在屏幕上，打算……",tag:"独处时刻",dim:"E",o:["去局，人多聊起来才带劲，一个人逛展总觉得少了点什么","去展，慢慢走慢慢看，不用说话的这几小时太奢侈了"]},
+  {q:"睡前刷到一篇长文，把你坚持的观点驳得一文不值，你……",tag:"无人看见",dim:"O",o:["居然读完了，还有点小兴奋：原来还能这么想，顺手去查了资料","看了两行就退了，不想跟我不在一个频道的东西较劲"]},
+  {q:"凌晨一点，白天别人一句玩笑突然冒出来，你盯着天花板……",tag:"夜深人静",dim:"N",o:["开始自动回放，越想越觉得当时应该那么回，越想越清醒","念头冒出来又飘走，翻个身，三分钟后睡着了"]},
+  {q:"连着三天见人、开会、饭局，第四天早上闹钟响了，你……",tag:"独处时刻",dim:"E",o:["反而更嗨了：今天还有局吗？我还能战，别人说我电量永远满的","看到群消息提示就想先缓一缓：让我一个人待十分钟"]},
+  {q:"朋友做了个你不太认同的决定，转头问你「你觉得呢」，你……",tag:"夜深人静",dim:"A",o:["先说「挺好的呀」，把真实想法包了一层糖纸再慢慢递过去","直说：我的看法是这样，你自己定——不哄人也不装"]},
+  {q:"答应了朋友周末帮搬家，可那天你累到连话都不想说，你……",tag:"真实反应",dim:"C",o:["还是爬起来了：答应了就得到，先把东西准备好","发了条消息：我今天状态太差，能不能改天——先顾自己"]},
+  {q:"你刚搬到一个新城市，第一个周末，邻居敲门借酱油，你……",tag:"独处时刻",dim:"E",o:["顺势聊了半小时，临走还约了下回一起做饭","笑着道别关上门：终于清静了，这扇门就是我的结界"]}
+];
+
+/* ===================== 外层文案 ===================== */
+const DISC = {
+  D:{emoji:"🐯",animal:"老虎",name:"D 型 · 老虎 · 人群中的掌控者",adj:"果敢",trait:"目标感强、行动派、喜欢掌控",
+     summary:"目标感拉满，行动力爆表，别人还在开会你已经冲出去了。",
+     brief:"你自带「这事我来」的 buff，效率就是快乐源泉，别人的犹豫在你眼里约等于卡顿。被说「太卷」时，你心里想的是「这叫基本操作」。",
+     quote:"我不是急着赢，我只是受不了磨叽。",guide:"偶尔把方向盘让别人握一会儿，你会发现副驾的风景也不错。"},
+  I:{emoji:"🦚",animal:"孔雀",name:"I 型 · 孔雀 · 人群中的气氛组组长",adj:"热闹",trait:"热情外向、感染力强、喜欢被关注",
+     summary:"你一进场，室温自动升高两度。",
+     brief:"你的快乐会传染，聊天是人生主线任务。别人记住的不是你说了什么，而是「那天跟你在一起好开心」。只是太想让所有人满意，容易把自己累成氛围工具人。",
+     quote:"我以为我在社交，其实我在给全场充电。",guide:"不必每场都开屏，允许自己有「今天不想孔雀」的日子。"},
+  S:{emoji:"🐨",animal:"考拉",name:"S 型 · 考拉 · 稳稳的幸福守望者",adj:"温和",trait:"温和耐心、重感情、喜欢稳定",
+     summary:"不争不抢，但一旦认定，就抱紧不撒手。",
+     brief:"你是团队里的定海神针，别人吵架你在默默递水。讨厌突变，喜欢把日子过成连续剧而不是开盲盒。你的「好说话」有期限，触到底线也会安静翻脸。",
+     quote:"我不是没脾气，我只是把脾气调成了静音。",guide:"偶尔主动说一次「我想要这个」，世界不会因此塌掉。"},
+  C:{emoji:"🦉",animal:"猫头鹰",name:"C 型 · 猫头鹰 · 人间清醒细节控",adj:"严谨",trait:"严谨细致、爱分析、追求准确",
+     summary:"全员凭感觉的时候，你默默拿出了数据表。",
+     brief:"你的快乐是「逻辑闭环了」，痛苦是「这里有 bug 没人管」。你对「差不多」三个字过敏。最怕的不是失败，是「明明可以更好却没人当回事」。",
+     quote:"我不是杠，我只是把『大概』翻译成了『具体』。",guide:"允许 80 分存在，不是所有事都值得你亮出放大镜。"}
+};
+const DUAL = {
+  DI:{name:"老虎 × 孔雀 · 边冲边燃的冲锋号",summary:"目标感和感染力双满，你负责把团队点燃再带上山。",quote:"我不只是🐯，我也是🦚。"},
+  DC:{name:"老虎 × 猫头鹰 · 带着图纸冲锋的指挥官",summary:"既要赢，还要赢得严谨，别人跟着你又稳又燃。",quote:"我不只是🐯，我也是🦉。"},
+  DS:{name:"老虎 × 考拉 · 外刚内软的稳狠角色",summary:"对外雷厉风行，对内护短到底，反差感拉满。",quote:"我不只是🐯，我也是🐨。"},
+  IS:{name:"孔雀 × 考拉 · 全场最暖的中间人",summary:"能嗨也能听，谁有情绪都愿意找你聊两句。",quote:"我不只是🦚，我也是🐨。"},
+  IC:{name:"孔雀 × 猫头鹰 · 边搞笑边纠错的反差脑",summary:"笑点担当兼纠错担当，梗和逻辑你全都要。",quote:"我不只是🦚，我也是🦉。"},
+  SC:{name:"考拉 × 猫头鹰 · 温柔的完美主义者",summary:"不吵架，但默默把细节做到位，温柔得很较真。",quote:"我不只是🐨，我也是🦉。"}
+};
+
+/* ===================== 内层文案 ===================== */
+const BIG = {
+  "O_高":{title:"好奇心爆棚，脑子里住着十万个为什么",nick:"脑洞家",brief:"收藏夹就是另一个你，经常从一个冷知识出发，两小时后发现自己在学一门完全陌生的课。",quote:"我不是三分钟热度，我是每分钟都想开新地图。"},
+  "O_低":{title:"念旧稳定，熟悉的东西最有安全感",nick:"守旧派",brief:"老店、老歌、老朋友、老流程。稳定对你来说不是无聊，是护城河。",quote:"不是我不懂新鲜，是旧的还没用够。"},
+  "C_高":{title:"计划狂魔，Todo List 就是命",nick:"计划控",brief:"打勾是你最爽的瞬间，焦虑来自「还没做完」而不是「做不好」。",quote:"我不是强迫症，我只是给未来的自己留了条活路。"},
+  "C_低":{title:"随性派，Deadline 是第一生产力",nick:"随性侠",brief:"计划像便利贴，但总能在最后一刻精准启动，效率吓人一跳。",quote:"我不是拖延，我是在等脑子给我开绿灯。"},
+  "E_高":{title:"社交充电，人越多越兴奋",nick:"社牛",brief:"一个人像关机，一群人像开外挂。那种累，是快乐的余温，不是消耗。",quote:"我不是话多，我是在给全场供能。"},
+  "E_低":{title:"独处回血，社交是耗电",nick:"隐士",brief:"社交电池是有限的，回家关上门的那一刻最治愈。",quote:"我不是不想去，我是真的需要把电充回来。"},
+  "A_高":{title:"老好人，委屈自己成全别人",nick:"老好人",brief:"你说「没事」的次数，比你真正的没事多得多。",quote:"我不是没脾气，我是把『算了』说得太顺口了。"},
+  "A_低":{title:"有边界感，不喜欢就是不喜欢",nick:"边界侠",brief:"「不」说得清楚，反而让人相处不累，留下来的都是真能聊的。",quote:"我不是难搞，我只是不演。"},
+  "N_高":{title:"情绪雷达，内心戏能拍八十集",nick:"影后",brief:"别人一句话你能收到三层潜台词，夜里自动开启「复盘大会」。",quote:"我不是想太多，是我接收信号的天线太长了。"},
+  "N_低":{title:"情绪稳定，天塌下来当被盖",nick:"淡定派",brief:"别人炸毛的时候你已经在想下一步，不是麻木，是知道急也没用。",quote:"不是我没感觉，是我先把感觉放一放。"}
+};
+const DIMNAME={O:"开放性",C:"尽责性",E:"外向性",A:"宜人性",N:"神经质"};
+const DIMS={O:2,C:2,E:4,A:2,N:2};
+const DIMORDER=["O","C","E","A","N"];
+
+/* 冰山组合命名 */
+const SPECIAL={
+  "I|E_低":"外热内冷反差侠","D|N_高":"硬壳软糖选手","S|O_高":"佛系脑洞家",
+  "C|A_高":"理性软心派","D|A_高":"狼变羊本人","S|C_高":"温柔细节控",
+  "I|O_高":"全场永动机","C|O_高":"清醒梦想家","D|E_低":"静音战斗机",
+  "S|A_高":"人形抱枕","I|C_高":"笑着做表第一人","C|N_高":"一边焦虑一边把事做完",
+  "D|O_高":"开着推土机搞创作","S|A_低":"温柔但有刺","I|N_高":"笑着笑着就emo了",
+  "C|E_高":"社牛型细节控","D|C_高":"精准打击型选手"
+};
+const CONTRAST={
+  "I|E_低":"人前社牛、人后隐士","D|N_高":"表面雷厉风行、内心弹幕满屏",
+  "S|O_高":"身体躺平、脑子宇宙漫游","C|A_高":"一边纠错一边递纸巾",
+  "D|A_高":"对外冲锋、对朋友心软","S|C_高":"嘴上说随便、心里全记得",
+  "I|O_高":"梗是现想的、脑洞是现开的","C|O_高":"拿着放大镜做梦"
+};
+const SPECIALSUM={
+  "I|E_低":"孔雀负责出门开屏，隐士负责回家关灯。",
+  "D|N_高":"外面刀枪不入，内心弹幕已经刷屏。",
+  "S|O_高":"身体在躺平，脑子在宇宙漫游。",
+  "C|A_高":"逻辑和温柔都不耽误。",
+  "D|A_高":"对外冲锋陷阵，对朋友心软成一滩。",
+  "S|C_高":"说「随便」的人，其实什么都记得。",
+  "I|O_高":"电量自带，脑洞现开。",
+  "C|O_高":"一边较真，一边做梦。"
+};
+
+/* ===================== 流程控制 ===================== */
+const N=24, M1=12; // 总题数 / 模块一（DISC）题数
+let idx=0, answers=new Array(N).fill(null), locked=false;
+const $=id=>document.getElementById(id);
+function show(id){["gate","cover","quiz","result"].forEach(s=>$(s).classList.toggle("active",s===id));window.scrollTo({top:0,behavior:"instant"})}
+
+/* ---------- 兑换码验证（调用后端函数，扣减次数） ---------- */
+let unlockedCode="";
+async function unlock(){
+  const btn=$("unlockBtn"),msg=$("gateMsg"),input=$("codeInput");
+  const code=(input.value||"").trim().toUpperCase();
+  if(!code){msg.className="gateMsg err";msg.textContent="请先输入兑换码";input.focus();return}
+  btn.disabled=true;btn.textContent="验证中…";msg.className="gateMsg";msg.textContent="";
+  try{
+    const res=await fetch("/api/verify-code",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})
+    });
+    const data=await res.json();
+    if(data.ok){
+      unlockedCode=code;
+      msg.className="gateMsg ok";msg.textContent="验证成功，正在进入…";
+      setTimeout(()=>show("cover"),260);
+    }else{
+      msg.className="gateMsg err";msg.textContent=data.reason||"验证失败，请重试";
+      input.select();
+    }
+  }catch(e){
+    msg.className="gateMsg err";msg.textContent="网络异常，请检查网络后重试";
+  }finally{
+    btn.disabled=false;btn.textContent="验证并开始 →";
+  }
+}
+$("unlockBtn").onclick=unlock;
+$("codeInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+function render(){
+  const n=idx+1, item=Q[idx];
+  $("counter").textContent=n+" / "+N;
+  $("scene").textContent=item.tag;
+  $("moduleName").textContent=idx<M1?"外在行为风格":"内在人格底色";
+  $("qnum").textContent=(idx<M1?"QUESTION ":"INSIDE  ")+String(n).padStart(2,"0");
+  $("qtitle").textContent=item.q;
+  $("fill").style.width=(n/N*100)+"%";
+  $("prevBtn").classList.toggle("hidden",idx===0);
+  const box=$("opts");box.innerHTML="";
+  const keys=idx<M1?["A","B","C","D"]:["A","B"];
+  keys.forEach((k,i)=>{
+    const b=document.createElement("button");b.className="opt"+(answers[idx]===k?" picked":"");
+    b.innerHTML='<span class="key">'+k+'</span><span>'+item.o[i]+'</span>';
+    b.onclick=()=>pick(k,b);box.appendChild(b);
+  });
+  locked=false;
+}
+function pick(k,btn){
+  if(locked)return;locked=true;
+  answers[idx]=k;
+  document.querySelectorAll("#opts .opt").forEach(x=>x.classList.remove("picked"));
+  btn.classList.add("picked");
+  setTimeout(()=>{if(idx<N-1){idx++;render()}else{finish()}},340);
+}
+$("startBtn").onclick=()=>{idx=0;answers=new Array(N).fill(null);show("quiz");render()};
+$("prevBtn").onclick=()=>{if(idx>0){idx--;render()}};
+$("againBtn").onclick=()=>{
+  idx=0;answers=new Array(N).fill(null);
+  $("codeInput").value="";$("gateMsg").textContent="";
+  show("gate");$("codeInput").focus();
+};
+let shareCache="";
+function doCopy(){
+  const t=shareCache||"🧊 测一测你的隐藏性格";
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>copied(),()=>fallbackCopy(t))}
+  else fallbackCopy(t);
+}
+function copied(){const b=$("copyBtn");b.textContent="已复制 ✅";setTimeout(()=>{b.textContent="复制分享文案 📋"},1800)}
+function fallbackCopy(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");copied()}catch(e){$("copyBtn").textContent="复制失败，请手动选择"}ta.remove()}
+$("copyBtn").onclick=doCopy;
+
+function copyLink(){
+  const url=location.origin+location.pathname;
+  const text="🧊 来测测你的隐藏性格："+url;
+  const done=()=>{const b=$("shareLinkBtn");b.textContent="已复制链接 ✅";setTimeout(()=>{b.textContent="复制分享链接 🔗"},1800)};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallbackCopyLink(text))}
+  else fallbackCopyLink(text);
+}
+function fallbackCopyLink(t){
+  const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");const b=$("shareLinkBtn");b.textContent="已复制链接 ✅";setTimeout(()=>{b.textContent="复制分享链接 🔗"},1800)}
+  catch(e){$("shareLinkBtn").textContent="复制失败，请手动复制"}
+  ta.remove();
+}
+$("shareLinkBtn").onclick=copyLink;
+
+/* ============ 生成社交分享图（纯 Canvas，离线可用） ============ */
+let shareData=null;
+function rr(x,l,t,w,h,r){
+  x.beginPath();x.moveTo(l+r,t);x.lineTo(l+w-r,t);x.quadraticCurveTo(l+w,t,l+w,t+r);
+  x.lineTo(l+w,t+h-r);x.quadraticCurveTo(l+w,t+h,l+w-r,t+h);x.lineTo(l+r,t+h);
+  x.quadraticCurveTo(l,t+h,l,t+h-r);x.lineTo(l,t+r);x.quadraticCurveTo(l,t,l+r,t);x.closePath();
+}
+function wrapLines(ctx,text,maxW,maxLines){
+  const lines=[];let cur="";
+  for(const ch of text){
+    if(ctx.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch}else cur+=ch;
+  }
+  if(cur)lines.push(cur);
+  if(lines.length>maxLines){
+    const keep=lines.slice(0,maxLines);
+    keep[maxLines-1]=keep[maxLines-1].slice(0,-1)+"…";
+    return keep;
+  }
+  return lines;
+}
+function genShareImage(){
+  if(!shareData)return;
+  const W=750,H=1000,dpr=2;
+  const cv=document.createElement("canvas");cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext("2d");x.scale(dpr,dpr);
+  const font='"PingFang SC","Microsoft YaHei",sans-serif';
+
+  /* 冰蓝底 + 光晕 */
+  const bg=x.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#F8FCFD");bg.addColorStop(.55,"#E6F4F8");bg.addColorStop(1,"#D9EDF4");
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  [[650,-40,280,"rgba(42,107,132,.11)"],[60,1030,250,"rgba(42,107,132,.08)"]].forEach(a=>{
+    const g=x.createRadialGradient(a[0],a[1],0,a[0],a[1],a[2]);
+    g.addColorStop(0,a[3]);g.addColorStop(1,"rgba(42,107,132,0)");
+    x.fillStyle=g;x.beginPath();x.arc(a[0],a[1],a[2],0,Math.PI*2);x.fill();
+  });
+  x.strokeStyle="rgba(42,107,132,.22)";x.lineWidth=2;rr(x,26,26,W-52,H-52,32);x.stroke();
+
+  /* 顶部小字 + 迷你冰山 */
+  x.textAlign="center";x.fillStyle="#2A6B84";x.font="600 24px "+font;
+  x.fillText("MY ICEBERG · 我的隐藏性格",W/2,104);
+  x.save();x.translate(W/2,170);
+  x.fillStyle="rgba(42,107,132,.15)";x.beginPath();x.moveTo(-52,0);x.lineTo(0,-42);x.lineTo(52,0);x.closePath();x.fill();
+  x.fillStyle="rgba(42,107,132,.10)";x.beginPath();x.moveTo(-52,0);x.lineTo(52,0);x.lineTo(28,34);x.lineTo(-28,34);x.closePath();x.fill();
+  x.strokeStyle="rgba(42,107,132,.32)";x.lineWidth=2;x.beginPath();x.moveTo(-68,0);x.lineTo(68,0);x.stroke();x.restore();
+
+  /* 隐藏性格大字（渐变） */
+  let fs=76;x.font="900 "+fs+"px "+font;
+  while(x.measureText(shareData.name).width>620&&fs>46){fs-=4;x.font="900 "+fs+"px "+font}
+  const ng=x.createLinearGradient(100,250,650,340);
+  ng.addColorStop(0,"#2A6B84");ng.addColorStop(.5,"#1E4E63");ng.addColorStop(1,"#4B90A8");
+  x.fillStyle=ng;x.fillText(shareData.name,W/2,336);
+
+  /* 外在 / 内在 chip */
+  const ACC={D:"#B5651D",I:"#C2519B",S:"#779553",C:"#607F93",DUAL:"#2A6B84"};
+  const SOFT={D:"#FFF4E8",I:"#FBF1F8",S:"#F1F6E8",C:"#EDF2F6",DUAL:"#EAF6FA"};
+  const ck=shareData.dual?"DUAL":shareData.outerKey[0];
+  x.font="600 26px "+font;
+  const t1=shareData.emoji+" 外在 · "+shareData.outerLabel;
+  const t2="🌙 内在 · "+shareData.innerLabel;
+  const w1=x.measureText(t1).width+52,w2=x.measureText(t2).width+52;
+  const oneLine=w1+w2+24<=690;
+  const bx1=oneLine?(W-w1-w2-24)/2:(W-w1)/2, bx2=oneLine?bx1+w1+24:(W-w2)/2;
+  const by1=oneLine?400:376, by2=oneLine?400:454;
+  [[bx1,by1,w1,t1,ACC[ck],SOFT[ck]],[bx2,by2,w2,t2,"#2A6B84","rgba(42,107,132,.09)"]].forEach(c=>{
+    rr(x,c[0],c[1],c[2],56,28);x.fillStyle=c[5];x.fill();x.strokeStyle=c[4];x.lineWidth=2;x.stroke();
+    x.fillStyle=c[4];x.textAlign="left";x.fillText(c[3],c[0]+26,c[1]+37);
+  });
+
+  /* 金句 */
+  x.textAlign="center";x.font="600 32px "+font;x.fillStyle="#1E4E63";
+  wrapLines(x,"「"+shareData.sum+"」",620,3).forEach((line,i)=>x.fillText(line,W/2,576+i*50));
+  x.strokeStyle="rgba(42,107,132,.18)";x.lineWidth=1;
+  x.beginPath();x.moveTo(150,776);x.lineTo(600,776);x.stroke();
+
+  /* 页脚 */
+  x.font="500 26px "+font;x.fillStyle="#5F8492";x.fillText("来测测你的隐藏性格 🧊",W/2,900);
+  x.font="400 20px "+font;x.fillStyle="#8AA4AE";x.fillText("仅供娱乐 · 测着玩玩",W/2,944);
+
+  /* 输出：预览 + 下载 */
+  const url=cv.toDataURL("image/png");
+  $("shareImgSlot").innerHTML='<div class="imgTip">👇 长按图片保存，或点击下载</div>'
+    +'<img class="shareImg" src="'+url+'" alt="我的隐藏性格分享图">'
+    +'<a class="dlLink" href="'+url+'" download="我的隐藏性格.png">⬇ 下载图片</a>';
+  try{const a=document.createElement("a");a.href=url;a.download="我的隐藏性格.png";a.click()}catch(e){}
+  document.querySelectorAll(".genImgBtn").forEach(b=>{
+    b.textContent="已生成 🖼";setTimeout(()=>{b.textContent="生成分享图片 🖼"},1800);
+  });
+}
+
+/* ===================== 计分与结果 ===================== */
+function finish(){
+  const disc={D:0,I:0,S:0,C:0};
+  const map={A:"D",B:"I",C:"S",D:"C"};
+  for(let i=0;i<M1;i++){const a=answers[i];if(a)disc[map[a]]++;}
+  const ds=Object.entries(disc).sort((a,b)=>b[1]-a[1]||["D","I","S","C"].indexOf(a[0])-["D","I","S","C"].indexOf(b[0]));
+  const dual=(ds[0][1]-ds[1][1])<=2;
+  const outerKey=dual?(ds[0][0]+ds[1][0]):ds[0][0];
+
+  const cnt={O:0,C:0,E:0,A:0,N:0};
+  for(let i=M1;i<N;i++){if(answers[i]==="A")cnt[Q[i].dim]++;}
+  const level={},ratio={};
+  DIMORDER.forEach(d=>{level[d]=(cnt[d]*2>DIMS[d])?"高":"低";ratio[d]=cnt[d]/DIMS[d]});
+  const sorted=DIMORDER.slice().sort((a,b)=>ratio[b]-ratio[a]);
+  const tops=(ratio[sorted[1]]>=0.5&&ratio[sorted[1]]>0)?[sorted[0],sorted[1]]:[sorted[0]];
+  const inner=tops.map(d=>({d,lvl:level[d],data:BIG[d+"_"+level[d]]}));
+
+  renderResult(disc,ds,dual,outerKey,inner,cnt,level);
+  show("result");
+}
+
+function icebergName(outer,inner){
+  const key=outer[0]+"|"+inner[0].d+"_"+inner[0].lvl;
+  if(SPECIAL[key])return SPECIAL[key];
+  return DISC[outer[0]].animal+"壳·"+inner[0].data.nick+"心";
+}
+function contrastText(outer,inner){
+  const key=outer[0]+"|"+inner[0].d+"_"+inner[0].lvl;
+  return CONTRAST[key]||(DISC[outer[0]].trait+" vs "+inner[0].data.title);
+}
+function iceSummary(outer,inner){
+  const key=outer[0]+"|"+inner[0].d+"_"+inner[0].lvl;
+  return SPECIALSUM[key]||(DISC[outer[0]].animal+"负责出门营业，"+inner[0].data.nick+"负责回家卸妆。");
+}
+
+function renderResult(disc,ds,dual,outerKey,inner,cnt,level){
+  const name=icebergName(outerKey,inner);
+  const contrast=contrastText(outerKey,inner);
+  const sum=iceSummary(outerKey,inner);
+  const o=DISC[outerKey[0]];
+  const outerLabel=dual?outerKey.split("").map(k=>DISC[k].animal).join("×")+"型":o.animal+"型";
+  const innerLabel=inner.map(i=>DIMNAME[i.d]+i.lvl).join(" + ");
+
+  /* --- 社交分享卡 --- */
+  const share='<div class="shareCard">'
+    +'<div class="shareTop">MY ICEBERG · 我的隐藏性格</div>'
+    +'<div class="heroName">'+name+'</div>'
+    +'<div class="chips"><span class="chip disc-'+(dual?'DUAL':outerKey[0])+'">'+o.emoji+' 外在 · '+outerLabel+'</span><span class="chip">🌙 内在 · '+innerLabel+'</span></div>'
+    +'<div class="shareQuote">「'+sum+'」</div>'
+    +'<button class="copyMini genImgBtn" id="genImgBtn">生成分享图片 🖼</button>'
+    +'<div class="shareFoot">来测测你的隐藏性格 🧊</div></div>';
+  $("shareSlot").innerHTML=share;
+  $("genImgBtn").onclick=genShareImage;
+  $("shareImgSlot").innerHTML="";
+  shareData={name:name,emoji:o.emoji,outerLabel:outerLabel,innerLabel:innerLabel,sum:sum,outerKey:outerKey,dual:dual};
+  shareCache="🧊 我的隐藏性格："+name+"\n"
+    +o.emoji+" 外在："+outerLabel+" ｜ 🌙 内在："+innerLabel+"\n"
+    +"「"+sum+"」\n"
+    +"来测测你的隐藏性格 🧊";
+
+  let html="";
+  /* 外层（精简，四种动物差异化配色） */
+  html+='<div class="card '+(dual?'disc-DUAL':'disc-'+outerKey)+'"><h3>🌊 露出水面的你 · 外在行为风格</h3>';
+  html+='<div class="animals">';
+  outerKey.split("").forEach(k=>html+='<span class="animalchip disc-'+k+'">'+DISC[k].emoji+" "+DISC[k].animal+"型</span>");
+  html+='</div>';
+  if(dual){
+    const d=DUAL[outerKey];
+    html+='<div class="bigName">'+d.name+'</div>';
+    html+='<div class="body">'+d.summary+"<br><br>"+o.brief+"<br><br>同时你还带着"+DISC[outerKey[1]].animal+"的影子："+DISC[outerKey[1]].brief+'</div>';
+    html+='<div class="quote">'+d.quote+'</div>';
+  }else{
+    html+='<div class="bigName">'+o.name+'</div>';
+    html+='<div class="body"><b>'+o.summary+'</b><br><br>'+o.brief+'</div>';
+    html+='<div class="quote">'+o.quote+'</div>';
+    html+='<div class="guide"><b>生存指南：</b>'+o.guide+'</div>';
+  }
+  html+='</div>';
+
+  /* 内层（精简） */
+  html+='<div class="card"><h3>🫧 水面下的你 · 内在人格底色</h3><div class="sub">没人看见的时候，你其实是这样 ↓</div>';
+  DIMORDER.forEach(d=>{
+    const lvl=level[d],data=BIG[d+"_"+lvl];
+    html+='<div class="innerrow"><span class="lv'+(lvl==="低"?" low":"")+'">'+lvl+'</span><span class="txt"><b>'+DIMNAME[d]+'</b> · '+data.title+'</span></div>';
+  });
+  html+='</div>';
+  inner.forEach(it=>{
+    html+='<div class="card"><h3>'+(it.lvl==="高"?"🔥":"🌙")+" "+DIMNAME[it.d]+' · '+it.lvl+'</h3>';
+    html+='<div class="body"><b>'+it.data.title+'</b><br><br>'+it.data.brief+'</div>';
+    html+='<div class="quote">'+it.data.quote+'</div></div>';
+  });
+
+  /* 冰山画像 */
+  const phrase=inner.map(i=>i.data.title).join(" + ");
+  let portrait="别人眼里的你，是一只"+o.animal+"——"+o.trait+"。可关上门后，你其实是"+phrase+"的自己。";
+  portrait+="这种「"+contrast+"」的错位感，就是你最迷人的地方：既"+o.adj+"，又有完全属于自己的另一面。";
+  if(dual)portrait+="（而且你身上还同时住着一只"+DISC[outerKey[1]].animal+"。）";
+  html+='<div class="card"><h3>🧊 冰山画像 · 内外反差</h3>';
+  html+='<div class="ice-name">'+name+'</div><div class="ice-text">'+portrait+'</div>';
+  html+='<div class="ice-sum">一句话：'+sum+' ✨</div></div>';
+
+  $("resultBody").innerHTML=html;
+  $("copyBtn").textContent="复制分享文案 📋";
+  $("genImgBtn2").onclick=genShareImage;
+}
+</script>
+</body>
+</html>
