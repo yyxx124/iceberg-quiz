@@ -50,7 +50,9 @@ export default async (req) => {
             const rec = await store.get(b.key, { type: "json" });
             r = typeof rec === "string" ? JSON.parse(rec) : rec;
           } catch { return; }
-          if (!r || typeof r !== "object") return;
+          // 跳过无 code 的记录（如自助领码的限流槽位 claim:日期:ipHash），
+          // 否则会把限流槽位误算成一个「已用完」的兑换码，导致统计虚高
+          if (!r || typeof r !== "object" || !r.code) return;
           total++; uses += Number(r.used) || 0;
           if (r.enabled === false) disabled++;
           else if ((Number(r.used) || 0) >= (Number(r.maxUses) || 0)) exhausted++;
