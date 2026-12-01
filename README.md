@@ -81,6 +81,7 @@ Netlify 需要从一个 Git 仓库拉取代码。两种任选其一：
 - 用第 4 步设置的密码登录
 - 填写数量（如 50）、每个码可用次数（如 1）、前缀（如 ICE），点「生成兑换码」
 - 复制生成的码发给用户
+- 需要清理时：在列表里勾选后点「删除所选」，或在批量删除栏输入前缀点「删除该前缀」
 
 这一步可以在浏览器里手动完成；如果你愿意，也可以让我通过接口调用来做，但需要你把管理密码告诉我（不建议在聊天里发真实密码）。
 
@@ -93,7 +94,11 @@ Netlify 需要从一个 Git 仓库拉取代码。两种任选其一：
 | `/api/verify-code` | POST | 无 | 验证兑换码并扣减 1 次；body `{code}` |
 | `/api/admin-codes` | POST | `x-admin-key` 请求头 | 后台管理；body `{action, ...}` |
 
-`action` 可选：`list` / `stats` / `create` / `update` / `delete`
+`action` 可选：`list` / `stats` / `create` / `update` / `delete` / `batchDelete`
+
+`batchDelete` 支持两种批量删除方式，均带二次确认，单次最多 500 个：
+- `{ "action": "batchDelete", "codes": ["ICE-XXXX", "ICE-YYYY"] }` —— 删除勾选的码
+- `{ "action": "batchDelete", "prefix": "ICE" }` —— 删除该前缀的全部码（前缀至少 2 字符）
 
 ## 常见问题
 

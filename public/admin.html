@@ -45,6 +45,10 @@
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .mini{padding:6px 10px;font-size:12px;border-radius:8px}
+  input[type=checkbox]{width:16px;height:16px;accent-color:var(--deep);cursor:pointer;vertical-align:middle}
+  .bulkbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(217,83,79,.05);
+    border:1px dashed rgba(217,83,79,.35);border-radius:12px;padding:12px;margin-bottom:12px}
+  .bulkbar input[type=text]{max-width:170px}
   .result-codes{font-family:ui-monospace,monospace;font-size:13px;line-height:1.9;background:rgba(42,107,132,.05);
     border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;max-height:200px;overflow:auto;display:none;user-select:all}
   .hidden{display:none!important}
@@ -96,9 +100,16 @@
         <input id="searchInput" type="text" placeholder="搜索码 / 备注 / 批次" style="max-width:280px">
         <button class="btn ghost mini" id="loadBtn">重新加载</button>
       </div>
+      <div class="bulkbar">
+        <label style="margin:0;white-space:nowrap">批量删除：</label>
+        <input id="delPrefix" type="text" placeholder="按前缀，如 ICE" style="max-width:150px">
+        <button class="btn danger mini" id="delPrefixBtn">删除该前缀</button>
+        <span style="color:var(--gray);font-size:12px">或勾选下方条目</span>
+        <button class="btn danger mini" id="delSelectedBtn">删除所选 <span id="selCount">(0)</span></button>
+      </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>兑换码</th><th>状态</th><th>已用/上限</th><th>备注</th><th>创建时间</th><th>操作</th></tr></thead>
+          <thead><tr><th style="width:34px"><input type="checkbox" id="selectAll" title="全选/全不选"></th><th>兑换码</th><th>状态</th><th>已用/上限</th><th>备注</th><th>创建时间</th><th>操作</th></tr></thead>
           <tbody id="codeRows"></tbody>
         </table>
       </div>
@@ -175,6 +186,7 @@ function drawRows() {
     const time = c.createdAt ? String(c.createdAt).replace("T"," ").slice(0,16) : "-";
     const toggleLabel = c.enabled === false ? "启用" : "停用";
     return `<tr>
+      <td><input type="checkbox" class="rowSel" value="${escapeHtml(c.code)}"></td>
       <td class="code">${escapeHtml(c.code)}</td>
       <td><span class="tag ${cls}">${status}</span></td>
       <td><span class="bar"><i style="width:${pct}%"></i></span>${used}/${max}</td>
@@ -187,12 +199,50 @@ function drawRows() {
       </td>
     </tr>`;
   });
-  $("codeRows").innerHTML = rows.join("") || `<tr><td colspan="6" style="text-align:center;color:var(--gray)">暂无兑换码，先去批量创建吧</td></tr>`;
+  $("codeRows").innerHTML = rows.join("") || `<tr><td colspan="7" style="text-align:center;color:var(--gray)">暂无兑换码，先去批量创建吧</td></tr>`;
+  $("selectAll").checked = false;
+  updateSelCount();
 }
+
+function selectedCodes(){ return [...document.querySelectorAll(".rowSel:checked")].map(x=>x.value); }
+function updateSelCount(){ $("selCount").textContent = "(" + selectedCodes().length + ")"; }
+$("codeRows").addEventListener("change", e=>{
+  if(e.target.classList.contains("rowSel")) updateSelCount();
+});
+$("selectAll").onchange = e=>{
+  document.querySelectorAll(".rowSel").forEach(x=>{ x.checked = e.target.checked; });
+  updateSelCount();
+};
 
 $("refreshBtn").onclick = loadAll;
 $("loadBtn").onclick = loadList;
 $("searchInput").addEventListener("input", drawRows);
+
+async function doBatchDelete(payload, tip){
+  const btn = payload.codes ? $("delSelectedBtn") : $("delPrefixBtn");
+  if(!confirm(tip + "？此操作不可恢复。")) return;
+  btn.disabled = true;
+  const data = await api("batchDelete", payload);
+  btn.disabled = false;
+  $("listMsg").className = data.ok ? "msg ok" : "msg err";
+  $("listMsg").textContent = data.ok ? `已删除 ${data.deleted} 个兑换码` : (data.reason||"删除失败");
+  if(data.ok){ loadAll(); }
+}
+
+$("delSelectedBtn").onclick = ()=>{
+  const codes = selectedCodes();
+  if(!codes.length){ $("listMsg").className="msg err"; $("listMsg").textContent="请先勾选要删除的兑换码"; return; }
+  doBatchDelete({codes}, `确认删除选中的 ${codes.length} 个兑换码`);
+};
+
+$("delPrefixBtn").onclick = ()=>{
+  const prefix = $("delPrefix").value.trim();
+  if(!prefix){ $("listMsg").className="msg err"; $("listMsg").textContent="请填写要删除的前缀"; return; }
+  const norm = s=>String(s).trim().toUpperCase().replace(/[^A-Z0-9-]/g,"");
+  const matched = allCodes.filter(c=>norm(c.code).startsWith(norm(prefix)));
+  if(!matched.length){ $("listMsg").className="msg err"; $("listMsg").textContent="没有找到该前缀的兑换码"; return; }
+  doBatchDelete({prefix}, `确认删除「${prefix}」开头的 ${matched.length} 个兑换码`);
+};
 
 $("createBtn").onclick = async () => {
   const count = parseInt($("fCount").value,10)||1;

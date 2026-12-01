@@ -10,8 +10,9 @@ import {
  *   action = list    列出全部兑换码
  *   action = create  批量创建 { count, maxUses, prefix, note }
  *   action = update  修改单个 { code, patch:{ maxUses, enabled, note, used } }
- *   action = delete  删除 { code }
- *   action = stats   汇总统计
+ *   action = delete       删除 { code }
+ *   action = batchDelete  批量删除 { codes:[...] } 或 { prefix }
+ *   action = stats        汇总统计
  */
 export default async (req) => {
   if (!checkAdmin(req)) return json({ ok: false, reason: "未授权：管理密码不正确或未配置" }, 401);
@@ -100,6 +101,35 @@ export default async (req) => {
       if (!code) return json({ ok: false, reason: "缺少兑换码" }, 400);
       await store.delete(code);
       return json({ ok: true, deleted: code });
+    }
+
+    if (action === "batchDelete") {
+      const rawCodes = Array.isArray(body.codes) ? body.codes : [];
+      const rawPrefix = normalizeCode(body.prefix || "");
+      if (!rawCodes.length && !rawPrefix) {
+        return json({ ok: false, reason: "请先勾选兑换码或填写前缀" }, 400);
+      }
+      // 防呆：前缀太短时可能误删大量码，要求至少 2 个字符
+      if (rawPrefix && rawPrefix.length < 2) {
+        return json({ ok: false, reason: "前缀至少需要 2 个字符" }, 400);
+      }
+      // 收集要删除的 key：勾选的码 + 匹配前缀的码
+      const targets = new Set(rawCodes.map(normalizeCode).filter(Boolean));
+      if (rawPrefix) {
+        const { blobs } = await store.list();
+        for (const b of blobs) {
+          if (normalizeCode(b.key).startsWith(rawPrefix)) targets.add(b.key);
+        }
+      }
+      if (!targets.size) return json({ ok: false, reason: "没有找到匹配的兑换码" }, 404);
+      if (targets.size > 500) {
+        return json({ ok: false, reason: "单次最多删除 500 个，请缩小前缀范围或分批勾选" }, 400);
+      }
+      let deleted = 0;
+      for (const code of targets) {
+        try { await store.delete(code); deleted++; } catch { /* 跳过删除失败的项 */ }
+      }
+      return json({ ok: true, deleted });
     }
 
     return json({ ok: false, reason: "未知操作：" + action }, 400);
