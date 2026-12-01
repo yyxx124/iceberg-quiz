@@ -24,13 +24,18 @@ export default async (req) => {
   try {
     if (action === "list") {
       const { blobs } = await store.list();
-      const codes = await Promise.all(
+      const raw = await Promise.all(
         blobs.map(async (b) => {
-          const rec = await store.get(b.key, { type: "json" });
-          return typeof rec === "string" ? JSON.parse(rec) : rec;
+          try {
+            const rec = await store.get(b.key, { type: "json" });
+            const data = typeof rec === "string" ? JSON.parse(rec) : rec;
+            // 跳过空值/脏数据，避免 sort 时读 createdAt 报错
+            return data && typeof data === "object" && data.code ? data : null;
+          } catch { return null; }
         })
       );
-      codes.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const codes = raw.filter(Boolean);
+      codes.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
       return json({ ok: true, codes });
     }
 
@@ -39,9 +44,12 @@ export default async (req) => {
       let total = 0, active = 0, exhausted = 0, disabled = 0, uses = 0;
       await Promise.all(
         blobs.map(async (b) => {
-          const rec = await store.get(b.key, { type: "json" });
-          const r = typeof rec === "string" ? JSON.parse(rec) : rec;
-          if (!r) return;
+          let r;
+          try {
+            const rec = await store.get(b.key, { type: "json" });
+            r = typeof rec === "string" ? JSON.parse(rec) : rec;
+          } catch { return; }
+          if (!r || typeof r !== "object") return;
           total++; uses += Number(r.used) || 0;
           if (r.enabled === false) disabled++;
           else if ((Number(r.used) || 0) >= (Number(r.maxUses) || 0)) exhausted++;
