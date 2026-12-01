@@ -53,8 +53,9 @@ export function randomCode(prefix = "ICE", length = 8) {
 /** 读取某条兑换码记录（含 etag），不存在返回 null */
 export async function readEntry(store, code) {
   const entry = await store.getWithMetadata(code, { type: "json", consistency: "strong" });
-  if (!entry || !entry.value) return null;
-  const data = typeof entry.value === "string" ? JSON.parse(entry.value) : entry.value;
+  // @netlify/blobs 的 getWithMetadata 返回 { data, etag, metadata }，注意是 data 不是 value
+  if (!entry || !entry.data) return null;
+  const data = typeof entry.data === "string" ? JSON.parse(entry.data) : entry.data;
   const etag = entry.etag || (entry.metadata && entry.metadata.etag) || null;
   return { data, etag };
 }

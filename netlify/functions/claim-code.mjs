@@ -25,9 +25,10 @@ function hashIp(raw) {
 async function readSlot(store, key) {
   try {
     const entry = await store.getWithMetadata(key, { type: "json", consistency: "strong" });
-    if (!entry || !entry.value) return { value: null, etag: null };
+    // @netlify/blobs 返回字段是 data（不是 value）
+    if (!entry || !entry.data) return { value: null, etag: null };
     const etag = entry.etag || (entry.metadata && entry.metadata.etag) || null;
-    return { value: entry.value, etag };
+    return { value: entry.data, etag };
   } catch { return { value: null, etag: null }; }
 }
 

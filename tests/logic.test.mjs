@@ -15,8 +15,9 @@ function makeStore() {
     async getWithMetadata(key, opts) {
       const item = data.get(key);
       if (!item) return null;
+      // 与真实 @netlify/blobs 一致：字段是 data（不是 value）
       return {
-        value: opts?.type === "json" ? { ...item.value } : JSON.stringify(item.value),
+        data: opts?.type === "json" ? { ...item.value } : JSON.stringify(item.value),
         etag: item.etag,
         metadata: {},
       };
@@ -47,7 +48,7 @@ async function verify(store, code) {
   for (let attempt = 0; attempt < 6; attempt++) {
     const entry = await store.getWithMetadata(code, { type: "json", consistency: "strong" });
     if (!entry) return { ok: false, reason: "兑换码不存在" };
-    const rec = entry.value;
+    const rec = entry.data;
     if (rec.enabled === false) return { ok: false, reason: "已停用" };
     const maxUses = Number(rec.maxUses) || 0;
     const used = Number(rec.used) || 0;
