@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2A6B84">
+<meta name="robots" content="noindex, nofollow">
+<title>领兑换码 · 隐藏性格测试 🧊</title>
+<style>
+  :root{--deep:#2A6B84;--deep2:#1E5066;--ice:#E6F4F8;--line:rgba(42,107,132,.18);--ink:#214D60;--muted:#5F8492;--gray:#8AA4AE;--green:#22c55e;--red:#d9534f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(900px 520px at 50% -8%,#FBFEFF,var(--ice) 58%,#D9EDF4);min-height:100vh;
+    line-height:1.65;-webkit-text-size-adjust:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px 40px}
+  .card{width:100%;max-width:420px;background:rgba(255,255,255,.94);border:1px solid var(--line);
+    border-radius:24px;padding:34px 24px 28px;box-shadow:0 14px 40px rgba(42,107,132,.1);text-align:center}
+  .ico{font-size:46px;line-height:1;margin-bottom:12px}
+  h1{font-size:clamp(21px,5.4vw,26px);line-height:1.45;color:var(--deep);margin:0 0 8px;font-weight:900}
+  .sub{font-size:14px;color:var(--muted);margin:0 0 24px;line-height:1.75}
+  .box{background:linear-gradient(135deg,#F4FBFD,#EAF6FA);border:1.5px dashed rgba(42,107,132,.32);
+    border-radius:18px;padding:24px 14px;margin-bottom:18px;min-height:126px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center}
+  .label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:8px}
+  .code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:clamp(22px,6vw,30px);font-weight:900;
+    letter-spacing:1.5px;color:var(--deep);word-break:break-all;line-height:1.35;user-select:all}
+  .spin{width:30px;height:30px;border:3px solid rgba(42,107,132,.2);border-top-color:var(--deep);
+    border-radius:50%;animation:spin .8s linear infinite;margin:6px 0 4px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .msg{font-size:14px;color:var(--muted);line-height:1.7}
+  .msg.err{color:var(--red)}
+  .btn{width:100%;border:0;border-radius:999px;padding:15px 20px;font-size:16px;font-weight:800;
+    cursor:pointer;font-family:inherit;margin-top:10px;transition:.16s}
+  .btn.primary{background:linear-gradient(135deg,#34d97a,var(--green));color:#fff;box-shadow:0 8px 22px rgba(34,197,94,.26)}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--deep)}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .hidden{display:none!important}
+  .foot{margin-top:20px;font-size:11.5px;color:var(--gray);line-height:1.7}
+  @media(max-width:380px){.card{padding:28px 18px 24px}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="ico">🧊</div>
+  <h1>领你的专属兑换码</h1>
+  <p class="sub">测一测，你的隐藏性格是什么<br>每人每天可领 3 次，领完即开测～</p>
+
+  <div class="box" id="box">
+    <div class="spin" id="spin"></div>
+    <div class="msg" id="loadingMsg">正在为你生成兑换码…</div>
+  </div>
+
+  <div id="codeArea" class="hidden">
+    <div class="code" id="codeText"></div>
+    <button class="btn ghost" id="copyBtn">复制兑换码 📋</button>
+    <button class="btn primary" id="startBtn">开始测试 →</button>
+  </div>
+
+  <div id="errArea" class="hidden">
+    <div class="msg err" id="errMsg"></div>
+    <button class="btn ghost" id="retryBtn">再试一次 ↻</button>
+  </div>
+
+  <div class="foot">仅供娱乐，测着玩玩～ 本测试为 DISC、大五人格与冰山模型的趣味简化版，不构成专业评估。</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let claimedCode="";
+
+async function claim(){
+  $("codeArea").classList.add("hidden");
+  $("errArea").classList.add("hidden");
+  $("box").classList.remove("hidden");
+  $("spin").classList.remove("hidden");
+  $("loadingMsg").textContent="正在为你生成兑换码…";
+  try{
+    const res=await fetch("/api/claim-code",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    const data=await res.json();
+    if(data.ok && data.code){
+      claimedCode=data.code;
+      $("codeText").textContent=data.code;
+      $("box").classList.add("hidden");
+      $("codeArea").classList.remove("hidden");
+      copyBtn.textContent="复制兑换码 📋";
+    }else{
+      showErr(data.reason||"领码失败，请稍后再试");
+    }
+  }catch(e){
+    showErr("网络异常，请检查网络后重试");
+  }
+}
+
+function showErr(t){
+  $("box").classList.add("hidden");
+  $("errMsg").textContent=t;
+  $("errArea").classList.remove("hidden");
+}
+
+const copyBtn=$("copyBtn");
+copyBtn.onclick=async()=>{
+  if(!claimedCode)return;
+  try{
+    if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(claimedCode); }
+    else{ const ta=document.createElement("textarea");ta.value=claimedCode;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove(); }
+    copyBtn.textContent="已复制 ✅";
+    setTimeout(()=>copyBtn.textContent="复制兑换码 📋",1800);
+  }catch(e){ copyBtn.textContent="复制失败，请长按选中"; }
+};
+
+$("startBtn").onclick=()=>{
+  if(!claimedCode)return;
+  location.href="/?code="+encodeURIComponent(claimedCode);
+};
+$("retryBtn").onclick=claim;
+
+claim();
+</script>
+</body>
+</html>

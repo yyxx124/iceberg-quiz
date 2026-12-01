@@ -9,11 +9,13 @@ iceberg-quiz/
 ├── netlify.toml              # Netlify 构建与路由配置
 ├── package.json              # 依赖（@netlify/blobs、netlify-cli）
 ├── public/
-│   ├── index.html            # 用户端：兑换码 → 24 题 → 结果页
+│   ├── index.html            # 用户端：兑换码 → 24 题 → 结果页（支持 ?code=xxx 自动填入）
+│   ├── claim.html            # 自助领码页：打开自动领码 → 一键跳测试（小红书引流用）
 │   └── admin.html            # 后台：批量创建与管理兑换码
 └── netlify/functions/
     ├── _lib.mjs              # 公共库（Blobs、鉴权、原子扣减辅助）
     ├── verify-code.mjs       # POST /api/verify-code  验证并扣次数
+    ├── claim-code.mjs        # POST /api/claim-code   自助领码（按 IP 每天限 3 个）
     └── admin-codes.mjs       # POST /api/admin-codes  后台管理
 ```
 
@@ -92,7 +94,15 @@ Netlify 需要从一个 Git 仓库拉取代码。两种任选其一：
 | 接口 | 方法 | 鉴权 | 作用 |
 |---|---|---|---|
 | `/api/verify-code` | POST | 无 | 验证兑换码并扣减 1 次；body `{code}` |
+| `/api/claim-code` | POST | 无 | 自助领码：自动生成 1 次性码；按 IP 每天限 3 个 |
 | `/api/admin-codes` | POST | `x-admin-key` 请求头 | 后台管理；body `{action, ...}` |
+
+## 小红书引流用法（个人号）
+
+1. 把领码页链接 `https://iceberg-quiz.netlify.app/claim.html` 通过**私信**发给用户（笔记正文中不要直接放链接/二维码，容易被限流）。
+2. 笔记结尾写引导语，例如：「想知道你的隐藏性格？私信我发你入口 🧊」。
+3. 用户打开领码页 → 自动获得一个 1 次性兑换码 → 点「开始测试」自动带入码进入测试。
+4. 每日领取有防刷上限（同一 IP 每天 3 个），如需调整可改 `claim-code.mjs` 里的 `DAILY_LIMIT`。
 
 `action` 可选：`list` / `stats` / `create` / `update` / `delete` / `batchDelete`
 

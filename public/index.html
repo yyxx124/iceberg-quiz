@@ -470,6 +470,19 @@ async function unlock(){
 }
 $("unlockBtn").onclick=unlock;
 $("codeInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+/* 从领码页跳来：?code=xxx 自动填入并清掉 URL 参数，避免链接外泄 */
+(function(){
+  try{
+    const params=new URLSearchParams(location.search);
+    const code=(params.get("code")||"").trim().toUpperCase();
+    if(code){
+      $("codeInput").value=code.slice(0,32);
+      params.delete("code");
+      const clean=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
+      history.replaceState(null,"",clean);
+    }
+  }catch(e){}
+})();
 function render(){
   const n=idx+1, item=Q[idx];
   $("counter").textContent=n+" / "+N;
